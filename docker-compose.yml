@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      - STEAM_API_KEY=${STEAM_API_KEY}
+    command: npm run dev
+
+  # Supabase local alternative (opcional, por defecto usaremos la nube)
+  # supabase:
+  #   image: supabase/postgres:14.1.0
+  #   ports:
+  #     - "5432:5432"

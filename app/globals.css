@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Rubik+Mono+One&family=Roboto+Flex:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 0, 18, 32;
+  --background-end-rgb: 1, 2, 10;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: #001220;
+  font-family: var(--font-roboto), sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.brand-font {
+  font-family: var(--font-rubik), cursive;
+  text-transform: uppercase;
+}
+
+@layer components {
+
+  /* Nintendo / Game Style UI */
+  .game-card {
+    @apply bg-slate-900 border-[3px] border-white/10 rounded-2xl shadow-game hover:translate-y-[-2px] hover:translate-x-[-2px] hover:shadow-game-hover transition-all duration-200 overflow-hidden;
+  }
+
+  .game-button {
+    @apply bg-brand-primary text-white font-black py-3 px-6 rounded-xl border-b-[4px] border-black/30 active:border-b-0 active:translate-y-[4px] transition-all uppercase tracking-tighter text-sm shadow-lg hover:brightness-110;
+  }
+
+  .game-input {
+    @apply bg-slate-950 border-2 border-white/10 rounded-xl px-4 py-2 focus:border-brand-primary outline-none text-sm transition-all text-white;
+  }
+
+  .glass {
+    @apply bg-brand-bg/60 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  .glass-card {
+    @apply bg-slate-900/40 backdrop-blur-lg border border-white/5 hover:border-brand-primary/50 transition-all duration-300;
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 20px -5px rgba(34, 211, 238, 0.3);
+  }
+
+  .glow-blue {
+    box-shadow: 0 0 20px -5px rgba(73, 73, 190, 0.4);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #001220;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4949BE;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #660F6E;
+}

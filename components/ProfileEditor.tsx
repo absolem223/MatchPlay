@@ -1,14 +1,28 @@
 "use client";
 import React, { useState, useRef } from "react";
-import { Camera, Save, Shield, Star, Wand2, CheckCircle, Trash2 } from "lucide-react";
+import { Camera, Save, Shield, Star, Wand2, CheckCircle, Trash2, Activity, Zap } from "lucide-react";
 
 export function ProfileEditor() {
-    const [name, setName] = useState("GamerNode_01");
-    const [bio, setBio] = useState("Proplayer en progreso. Me gusta el CS2 y Dota 2.");
-    const [avatar, setAvatar] = useState<string | null>(null);
+
+    const [avatar, setAvatar] = useState<string | null>(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('matchplay_avatar');
+        return null;
+    });
+    const [name, setName] = useState(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('matchplay_name') || 'GamerNode_01';
+        return 'GamerNode_01';
+    });
+    const [bio, setBio] = useState(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('matchplay_bio') || 'Proplayer en progreso. Me gusta el CS2 y Dota 2.';
+        return 'Proplayer en progreso. Me gusta el CS2 y Dota 2.';
+    });
     const [isSaving, setIsSaving] = useState(false);
     const [isSaved, setIsSaved] = useState(false);
     const [showEffects, setShowEffects] = useState(false);
+    const [kineticMode, setKineticMode] = useState(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('matchplay_kinetic') === 'true';
+        return false;
+    });
 
     // Nano Banana Effects State
     const [filters, setFilters] = useState({
@@ -27,8 +41,12 @@ export function ProfileEditor() {
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setAvatar(reader.result as string);
-                setShowEffects(true); // Open effects panel automatically on upload
+                const result = reader.result as string;
+                setAvatar(result);
+                // Immediately save avatar so dashboard updates
+                localStorage.setItem('matchplay_avatar', result);
+                window.dispatchEvent(new Event('storage'));
+                setShowEffects(true);
             };
             reader.readAsDataURL(file);
         }
@@ -36,8 +54,15 @@ export function ProfileEditor() {
 
     const handleSave = () => {
         setIsSaving(true);
-        // Simulate API call
         setTimeout(() => {
+            // Persist to localStorage so the dashboard CV updates
+            localStorage.setItem('matchplay_name', name);
+            localStorage.setItem('matchplay_bio', bio);
+            localStorage.setItem('matchplay_kinetic', String(kineticMode));
+            if (avatar) localStorage.setItem('matchplay_avatar', avatar);
+            // Trigger storage events
+            window.dispatchEvent(new Event('storage'));
+            window.dispatchEvent(new Event('matchplay_kinetic_update'));
             setIsSaving(false);
             setIsSaved(true);
             setTimeout(() => setIsSaved(false), 3000);
@@ -279,29 +304,70 @@ export function ProfileEditor() {
                             </div>
                             <span className="text-brand-secondary font-black text-[10px] uppercase bg-brand-secondary/10 px-3 py-1 rounded-full">Activo</span>
                         </div>
+                        <div className="flex justify-between items-center p-5 bg-black/40 rounded-2xl border-2 border-brand-primary/20 hover:border-brand-primary/50 transition-all">
+                            <div className="flex items-center gap-4">
+                                <div className={`p-3 rounded-xl ${kineticMode ? 'bg-brand-primary/20 text-brand-primary shadow-[0_0_15px_rgba(73,73,190,0.3)]' : 'bg-slate-800 text-slate-500'}`}>
+                                    <Activity className="w-5 h-5" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-white text-sm font-black italic brand-font">MODO KINÉTICO</span>
+                                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Tracking de Gestos MediaPipe</span>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setKineticMode(!kineticMode)}
+                                className={`w-14 h-8 rounded-full relative transition-all duration-500 p-1 ${kineticMode ? 'bg-brand-primary' : 'bg-slate-800'}`}
+                            >
+                                <div className={`w-6 h-6 rounded-full bg-white shadow-xl transform transition-transform duration-500 ${kineticMode ? 'translate-x-6' : 'translate-x-0'}`} />
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div className="game-card p-10 space-y-6 border-brand-secondary/30 bg-brand-secondary/5 relative overflow-hidden group">
-                    {/* Glow effect */}
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-brand-secondary/20 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="game-card p-10 space-y-8 border-brand-secondary/30 bg-slate-950 relative overflow-hidden group">
+                    {/* Background Detail */}
+                    <div className="absolute inset-0 opacity-5 pointer-events-none"
+                        style={{
+                            backgroundImage: `linear-gradient(45deg, #2dd4bf 25%, transparent 25%, transparent 75%, #2dd4bf 75%, #2dd4bf), linear-gradient(45deg, #2dd4bf 25%, transparent 25%, transparent 75%, #2dd4bf 75%, #2dd4bf)`,
+                            backgroundSize: '20px 20px',
+                            backgroundPosition: '0 0, 10px 10px'
+                        }}
+                    />
 
-                    <div className="flex items-center gap-3">
-                        <Star className="w-8 h-8 text-brand-secondary" />
-                        <h3 className="font-black italic text-2xl brand-font">RECOMPENSAS DE AGENTE</h3>
+                    <div className="flex items-center justify-between relative z-10">
+                        <div className="flex items-center gap-3">
+                            <Star className="w-8 h-8 text-brand-secondary" />
+                            <h3 className="font-black italic text-2xl brand-font">RECOMPENSAS DE AGENTE</h3>
+                        </div>
+                        <span className="text-[10px] font-black text-brand-secondary uppercase bg-brand-secondary/10 px-4 py-2 rounded-xl border border-brand-secondary/20">SEASON 04</span>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-4">
-                        {[1, 2, 3].map(i => (
-                            <div key={i} className="aspect-square rounded-2xl bg-slate-950 border-2 border-white/5 flex items-center justify-center italic font-black text-brand-secondary text-2xl shadow-inner group-hover:border-brand-secondary transition-colors">
-                                {i}
+                    <div className="grid grid-cols-4 gap-6 relative z-10">
+                        {[
+                            { name: "CRITICAL HIT", id: "1", rarity: "Common" },
+                            { name: "NANO OVERLOAD", id: "2", rarity: "Epic" },
+                            { name: "PURE ENERGY", id: "3", rarity: "Legendary" },
+                        ].map(reward => (
+                            <div key={reward.id} className="aspect-square rounded-3xl bg-slate-900 border-2 border-white/5 flex flex-col items-center justify-center gap-2 group/rew hover:border-brand-secondary transition-all cursor-pointer relative overflow-hidden">
+                                <div className="absolute inset-0 bg-brand-secondary/0 group-hover/rew:bg-brand-secondary/5 transition-colors" />
+                                <span className="italic font-black text-brand-secondary text-3xl">{reward.id}</span>
+                                <span className="text-[7px] font-black text-slate-500 uppercase tracking-tighter">{reward.rarity}</span>
                             </div>
                         ))}
-                        <div className="aspect-square rounded-2xl border-4 border-dashed border-white/5 flex items-center justify-center group/add cursor-pointer hover:bg-white/5 transition-all">
-                            <span className="text-slate-700 font-black text-2xl group-hover/add:text-brand-primary group-hover/add:scale-125 transition-all">+</span>
+                        <div className="aspect-square rounded-3xl border-4 border-dashed border-white/5 flex items-center justify-center group/add cursor-pointer hover:bg-white/5 hover:border-brand-primary/50 transition-all italic font-black text-slate-700 text-3xl">
+                            +
                         </div>
                     </div>
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest text-center pt-2 italic">Progreso del Agente: 24% para el siguiente nivel</p>
+
+                    <div className="space-y-3 relative z-10">
+                        <div className="flex justify-between items-end">
+                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest italic">Progreso Nivel 24</p>
+                            <p className="text-[10px] font-black text-brand-secondary">760 / 1000 XP</p>
+                        </div>
+                        <div className="w-full h-3 bg-black rounded-full overflow-hidden p-[2px] border border-white/5">
+                            <div className="h-full bg-gradient-to-r from-brand-secondary to-brand-accent rounded-full transition-all duration-1000 shadow-[0_0_15px_#2dd4bf44]" style={{ width: '76%' }} />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

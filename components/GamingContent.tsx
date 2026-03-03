@@ -1,22 +1,43 @@
 "use client";
-import React, { useState } from "react";
-import { Play, Tv, Share2, Heart, ExternalLink, Radio, MessageSquare, Video, Globe, Flame, Trophy, X } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Play, Eye, Clock, Youtube, ExternalLink, Sparkles, Share2, Radio, Globe, Flame, Trophy } from "lucide-react";
 import { Modal } from "./Modal";
 
 const channels = [
-    { name: "ESL_CS2", viewers: "45.2k", category: "Counter-Strike 2", type: "Live", youtubeId: "j_S_u-xY2Fk" },
-    { name: "PGL_Dota2", viewers: "22.8k", category: "Dota 2", type: "Live", youtubeId: "nU1bU1qWq3c" },
-    { name: "VALORANT_Masters", viewers: "112k", category: "Valorant", type: "Live", youtubeId: "O8YmX5Wv8fA" },
+    { name: "K/DA - POP/STARS", category: "Riot Games", viewers: "600M", youtubeId: "UOxkGD8qRB4", current: "League of Legends Official" },
+    { name: "VALORANT CHAMPIONS 2024", category: "Esports", viewers: "45M", youtubeId: "DX4BE9GmpH4", current: "Cinematic Trailer" },
+    { name: "CS2: OFFICIAL LAUNCH", category: "Valve", viewers: "50M", youtubeId: "nSE38xjMLqE", current: "Official Cinematic" },
+    { name: "DOTA 2: JOIN THE BATTLE", category: "Valve", viewers: "30M", youtubeId: "SmnqsdeHFT0", current: "Official Trailer" },
 ];
 
 const highlights = [
-    { title: "Ace de s1mple en Nuke", date: "Hace 2 horas", views: "12k", youtubeId: "X8-pGNDB1t8" },
-    { title: "Wombo Combo TI12", date: "Ayer", views: "45k", youtubeId: "c_lGCH6k9vA" },
-    { title: "Clutch 1v5 Radiant", date: "Hace 3 días", views: "8k", youtubeId: "O8YmX5Wv8fA" },
+    { title: "K/DA - POP/STARS Official", date: "Hace 5 años", views: "612M", youtubeId: "UOxkGD8qRB4", category: "League of Legends" },
+    { title: "CS2 Launch Trailer", date: "Hace 1 año", views: "24M", youtubeId: "nSE38xjMLqE", category: "Counter-Strike" },
+    { title: "Valorant Champions 2024", date: "Hace 4 meses", views: "58M", youtubeId: "DX4BE9GmpH4", category: "Valorant" },
+    { title: "Dota 2: Join the Battle", date: "Hace 10 años", views: "18M", youtubeId: "SmnqsdeHFT0", category: "Dota 2" },
+    { title: "LEAGUE 2024 ANTHEM", date: "Hace 2 meses", views: "32M", youtubeId: "5FrhtahQiRc", category: "League of Legends" },
+    { title: "Elden Ring: Shadow of the Erdtree", date: "Hace 6 meses", views: "32M", youtubeId: "qLZenOn7WUo", category: "Elden Ring" },
 ];
 
-export function GamingContent() {
-    const [selectedVideo, setSelectedVideo] = useState<any>(null);
+const FEATURED_VIDEO_ID = "OCAugXVyrbk";
+const FEATURED_VIDEO_TITLE = "WORLD MASTERS: GLOBAL FINALS";
+
+export const GamingContent = React.memo(function GamingContent() {
+    const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => setIsLoading(false), 2000);
+        return () => clearTimeout(timer);
+    }, []);
+
+    const selectedVideoData = selectedVideo === FEATURED_VIDEO_ID
+        ? { name: FEATURED_VIDEO_TITLE, category: "CS2 PRO LEAGUE" }
+        : selectedVideo
+            ? (channels.find(c => c.youtubeId === selectedVideo) || highlights.find(h => h.youtubeId === selectedVideo))
+            : null;
+
+    const getThumbnailUrl = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 
     return (
         <div className="space-y-12 animate-in fade-in slide-in-from-bottom-5 duration-700 pb-20">
@@ -28,7 +49,7 @@ export function GamingContent() {
             </div>
 
             {/* Featured Stream */}
-            <div className="game-card aspect-video w-full bg-slate-950 border-brand-primary/20 relative group overflow-hidden cursor-pointer" onClick={() => setSelectedVideo({ title: "IEM KATOWICE 2024 - GRAND FINALS", youtubeId: "j_S_u-xY2Fk" })}>
+            <div className="game-card aspect-video w-full bg-slate-950 border-brand-primary/20 relative group overflow-hidden cursor-pointer" onClick={() => setSelectedVideo(FEATURED_VIDEO_ID)}>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent z-10" />
                 <img
                     src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop"
@@ -46,83 +67,124 @@ export function GamingContent() {
                     </div>
                 </div>
                 <div className="absolute bottom-10 left-10 z-20 right-10">
-                    <h3 className="text-4xl font-black italic brand-font tracking-tighter text-white mb-2 drop-shadow-2xl">IEM KATOWICE 2024 - GRAND FINALS</h3>
+                    <h3 className="text-4xl font-black italic brand-font tracking-tighter text-white mb-2 drop-shadow-2xl uppercase">{FEATURED_VIDEO_TITLE}</h3>
                     <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] flex items-center gap-2">
                         <Radio className="w-4 h-4 text-brand-primary" /> 124K Espectadores • CS2 PRO LEAGUE
                     </p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <div className="lg:col-span-8 space-y-10">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-2xl font-black italic brand-font flex items-center gap-3">
-                            <Flame className="w-6 h-6 text-brand-secondary" /> CANALES RECOMENDADOS
-                        </h3>
-                        <button className="text-[10px] font-black uppercase text-slate-500 hover:text-brand-primary transition-colors flex items-center gap-2">
-                            <Globe className="w-3 h-3" /> OTROS LINKS
-                        </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {channels.map((ch, i) => (
-                            <div key={i} className="game-card bg-slate-900/40 p-6 flex items-center justify-between group hover:bg-slate-950 transition-all border-white/5 cursor-pointer" onClick={() => setSelectedVideo(ch)}>
-                                <div className="flex items-center gap-5">
-                                    <div className="w-14 h-14 rounded-2xl bg-black/40 border-2 border-white/5 flex items-center justify-center group-hover:border-brand-secondary transition-all">
-                                        <div className="relative">
-                                            <Video className="w-7 h-7 text-slate-600 group-hover:text-brand-secondary" />
-                                            <Play className="absolute inset-0 m-auto w-3 h-3 text-white fill-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <p className="font-black text-sm tracking-tight group-hover:text-white uppercase italic">{ch.name}</p>
-                                        <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">{ch.category}</p>
-                                    </div>
-                                </div>
-                                <button className="p-3 bg-slate-800 rounded-xl hover:bg-brand-secondary transition-colors text-white border border-white/5 shadow-lg">
-                                    <ExternalLink className="w-4 h-4" />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
+            {/* Canales Recomendados */}
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <h3 className="text-2xl font-black italic brand-font flex items-center gap-3">
+                        <Flame className="w-6 h-6 text-brand-secondary" /> CANALES RECOMENDADOS
+                    </h3>
+                    <button className="text-[10px] font-black uppercase text-slate-500 hover:text-brand-primary transition-colors flex items-center gap-2">
+                        <Globe className="w-3 h-3" /> OTROS LINKS
+                    </button>
                 </div>
 
-                <div className="lg:col-span-4 space-y-10">
-                    <h3 className="text-2xl font-black italic brand-font flex items-center gap-3">
-                        <Trophy className="w-6 h-6 text-brand-accent" /> MEJORES MOMENTOS
-                    </h3>
-                    <div className="space-y-4">
-                        {highlights.map((h, i) => (
-                            <div key={i} className="game-card bg-slate-900/40 p-5 group flex items-start gap-4 hover:bg-slate-950 transition-all cursor-pointer border-white/5" onClick={() => setSelectedVideo(h)}>
-                                <div className="w-20 h-14 rounded-xl bg-black border border-white/10 flex-shrink-0 relative overflow-hidden group-hover:border-brand-accent transition-all flex items-center justify-center">
-                                    <img
-                                        src={`https://img.youtube.com/vi/${h.youtubeId}/mqdefault.jpg`}
-                                        className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity"
-                                        alt={h.title}
-                                    />
-                                    <Play className="w-5 h-5 text-white/20 group-hover:text-brand-accent group-hover:fill-brand-accent relative z-10" />
-                                </div>
-                                <div className="space-y-1">
-                                    <p className="text-[11px] font-black text-white group-hover:text-brand-accent transition-colors leading-tight uppercase italic">{h.title}</p>
-                                    <div className="flex items-center gap-3 text-[9px] font-bold text-slate-500">
-                                        <span>{h.date}</span>
-                                        <span className="text-brand-accent">{h.views} VIEWS</span>
+                <div className="grid grid-cols-2 gap-4">
+                    {isLoading ? (
+                        [1, 2, 3, 4].map(i => (
+                            <div key={i} className="aspect-video bg-slate-900/50 rounded-2xl animate-pulse border border-white/5" />
+                        ))
+                    ) : (
+                        channels.map((channel, i) => (
+                            <div
+                                key={i}
+                                onClick={() => setSelectedVideo(channel.youtubeId)}
+                                className="group cursor-pointer relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/5 hover:border-brand-primary/50 transition-all shadow-xl"
+                            >
+                                <img
+                                    src={getThumbnailUrl(channel.youtubeId)}
+                                    alt={channel.name}
+                                    className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80" />
+                                <div className="absolute bottom-3 left-3 right-3">
+                                    <p className="text-[9px] font-black text-white italic truncate uppercase text-sharp">{channel.name}</p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                        <span className="text-[7px] font-bold text-slate-400 uppercase tracking-widest">{channel.viewers} VIEWERS</span>
                                     </div>
                                 </div>
+                                <div className="absolute top-2 right-2 p-1.5 bg-brand-primary/20 backdrop-blur-md rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Play className="w-3 h-3 text-brand-primary fill-brand-primary" />
+                                </div>
                             </div>
-                        ))}
-                        <button className="game-button w-full !bg-slate-800 !border-white/10 hover:!bg-brand-accent py-4 !text-[10px]">VER TODO EL ARCHIVO</button>
-                    </div>
+                        ))
+                    )}
                 </div>
             </div>
 
-            <Modal isOpen={!!selectedVideo} onClose={() => setSelectedVideo(null)} title={selectedVideo?.title || selectedVideo?.name || "REPRODUCTOR MULTIMEDIA"}>
+            {/* Mejores Momentos */}
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h3 className="text-2xl font-black italic brand-font uppercase text-sharp flex items-center gap-3">
+                            <Trophy className="w-6 h-6 text-brand-accent" /> MEJORES MOMENTOS
+                        </h3>
+                        <p className="text-[8px] font-black text-slate-500 uppercase tracking-[0.3em] mt-1 italic">Archivo de Sincronización</p>
+                    </div>
+                </div>
+
+                <div className="space-y-3">
+                    {isLoading ? (
+                        [1, 2, 3].map(i => (
+                            <div key={i} className="h-24 bg-slate-900/50 rounded-[2rem] animate-pulse border border-white/5" />
+                        ))
+                    ) : (
+                        highlights.map((item, i) => (
+                            <div
+                                key={i}
+                                onClick={() => setSelectedVideo(item.youtubeId)}
+                                className="p-1 bg-slate-950/40 border border-white/5 rounded-[2rem] flex items-center gap-4 group cursor-pointer hover:border-brand-primary/30 transition-all hover:bg-slate-900/40"
+                            >
+                                <div className="w-20 h-20 rounded-[1.8rem] overflow-hidden relative shrink-0">
+                                    <img
+                                        src={getThumbnailUrl(item.youtubeId)}
+                                        className="w-full h-full object-cover group-hover:scale-125 transition-transform duration-700 opacity-60 group-hover:opacity-100"
+                                        alt={item.title}
+                                    />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Play className="w-5 h-5 text-brand-primary fill-brand-primary" />
+                                    </div>
+                                </div>
+                                <div className="flex-1 min-w-0 pr-4">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <span className="text-[7px] font-black text-brand-primary uppercase tracking-[0.2em]">{item.category}</span>
+                                        <span className="text-[7px] font-black text-slate-600 uppercase italic shrink-0">{item.views} VIEWS</span>
+                                    </div>
+                                    <p className="text-[11px] font-black text-slate-100 italic leading-tight text-sharp group-hover:text-brand-primary transition-colors truncate">{item.title}</p>
+                                    <div className="flex items-center gap-3 mt-2 text-slate-500 text-[8px] font-black uppercase">
+                                        <span className="flex items-center gap-1"><Clock className="w-2 h-2" /> {item.date}</span>
+                                        <span className="text-slate-700 tracking-[0.3em]">// CLIP</span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+                <button className="game-button w-full !bg-slate-800 !border-white/10 hover:!bg-brand-accent py-4 !text-[10px]">VER TODO EL ARCHIVO</button>
+            </div>
+
+            <Modal
+                isOpen={!!selectedVideo}
+                onClose={() => setSelectedVideo(null)}
+                title={(
+                    (selectedVideoData && 'name' in selectedVideoData ? selectedVideoData.name : '') ||
+                    (selectedVideoData && 'title' in selectedVideoData ? (selectedVideoData as any).title : '') ||
+                    "PREVIEW"
+                ).toUpperCase()}
+            >
                 <div className="space-y-6">
                     <div className="aspect-video w-full bg-black rounded-3xl border-4 border-white/5 shadow-2xl relative overflow-hidden">
-                        {selectedVideo?.youtubeId ? (
+                        {selectedVideo ? (
                             <iframe
                                 className="w-full h-full"
-                                src={`https://www.youtube.com/embed/${selectedVideo.youtubeId}?autoplay=1&mute=0`}
+                                src={`https://www.youtube.com/embed/${selectedVideo}?autoplay=1&mute=1&rel=0`}
                                 title="YouTube video player"
                                 frameBorder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -137,10 +199,14 @@ export function GamingContent() {
                             </div>
                         )}
                     </div>
+
                     <div className="p-6 bg-slate-950 rounded-3xl border border-white/5 flex items-center justify-between">
                         <div className="space-y-1">
                             <p className="text-[10px] font-black text-brand-primary uppercase">CANAL MatchPlay_MEDIA</p>
-                            <h4 className="text-xl font-black italic text-white uppercase">{selectedVideo?.title || selectedVideo?.name}</h4>
+                            <h4 className="text-xl font-black italic text-white uppercase">
+                                {(selectedVideoData && 'name' in selectedVideoData ? selectedVideoData.name : '') ||
+                                    (selectedVideoData && 'title' in selectedVideoData ? (selectedVideoData as any).title : '')}
+                            </h4>
                         </div>
                         <div className="flex gap-3">
                             <button className="p-4 bg-slate-900 rounded-2xl border border-white/5 text-slate-400 hover:text-white transition-all">
@@ -151,8 +217,21 @@ export function GamingContent() {
                             </button>
                         </div>
                     </div>
+
+                    {/* AI Commentary Section */}
+                    <div className="p-6 bg-brand-primary/5 border border-brand-primary/20 rounded-3xl space-y-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-brand-primary/20 flex items-center justify-center border border-brand-primary/40">
+                                <Sparkles className="w-4 h-4 text-brand-primary" />
+                            </div>
+                            <h5 className="text-[10px] font-black uppercase tracking-widest text-brand-primary">COMENTARIO DE MATCHY (IA)</h5>
+                        </div>
+                        <p className="text-xs text-slate-300 italic font-medium leading-relaxed">
+                            "Análisis táctico: La rotación hacia B es inminente. Si el equipo defensor mantiene la disciplina en los ángulos, la victoria está asegurada con un 84% de probabilidad."
+                        </p>
+                    </div>
                 </div>
             </Modal>
         </div>
     );
-}
+});

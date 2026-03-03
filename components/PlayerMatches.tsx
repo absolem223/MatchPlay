@@ -8,7 +8,7 @@ const potentialMatches = [
     { name: "Ghost_Player", hours: 1500, game: "Valorant", match: "89%", level: "Elite" },
 ];
 
-export function PlayerMatches() {
+export const PlayerMatches = React.memo(function PlayerMatches() {
     const [selectedPlayer, setSelectedPlayer] = useState<any>(null);
     const [status, setStatus] = useState<"idle" | "requesting" | "sent">("idle");
 
@@ -104,4 +104,4 @@ export function PlayerMatches() {
             </Modal>
         </div>
     );
-}
+});

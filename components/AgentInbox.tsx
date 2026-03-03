@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Mail, Clock, MessageSquare, ArrowRight, UserCheck, AlertCircle, Mic, X, Loader2, Activity } from "lucide-react";
 import { Modal } from "./Modal";
 
-export function AgentInbox() {
+export const AgentInbox = React.memo(function AgentInbox() {
     const [messages] = useState([
         { id: 1, from: "Agent_Martin", time: "22:00", subject: "¿Sale un partidito?", content: "Martin, a las 22 me libero. Su agente dice que el squad está casi completo.", type: "system", status: "unread" },
         { id: 2, from: "Matchplay_System", time: "19:30", subject: "Horario Pico Detectado", content: "Hoy entre las 21:00 y las 23:00 habrá 15% más de jugadores en tu rango.", type: "alert", status: "read" },
@@ -174,4 +174,4 @@ export function AgentInbox() {
             </Modal>
         </div>
     );
-}
+});

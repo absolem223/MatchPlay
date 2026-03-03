@@ -3,13 +3,13 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 interface ModalProps {
-    isOpen: boolean;
+    isOpen?: boolean;
     onClose: () => void;
-    title: string;
+    title?: string;
     children: React.ReactNode;
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+export function Modal({ isOpen = true, onClose, title, children }: ModalProps) {
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
@@ -34,7 +34,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
             {/* Modal Content */}
             <div className="relative w-full max-w-2xl bg-slate-900 border-[4px] border-white/10 rounded-[2.5rem] shadow-game overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="bg-gradient-to-r from-brand-primary/20 to-brand-secondary/20 p-8 border-b border-white/5 flex items-center justify-between">
-                    <h3 className="text-2xl font-black italic tracking-tighter brand-font text-white">{title}</h3>
+                    <h3 className="text-2xl font-black italic tracking-tighter brand-font text-white">{title ?? ""}</h3>
                     <button
                         onClick={onClose}
                         className="p-2 hover:bg-white/10 rounded-xl transition-colors text-slate-400 hover:text-white"

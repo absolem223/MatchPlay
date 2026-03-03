@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Users, Search, MoreHorizontal, Signal, Trophy, Clock, X } from "lucide-react";
+import { Users, Search, MoreHorizontal, Signal, Trophy, Clock, X, ChevronRight } from "lucide-react";
 import { Modal } from "./Modal";
 
 const groups = [
@@ -14,8 +14,9 @@ const mockPlayers = [
     { name: "BulletRain", ping: "38ms", time: "2100h", results: "W: 980 / L: 420" },
 ];
 
-export function GroupList() {
+export const GroupList = React.memo(function GroupList() {
     const [selectedGroup, setSelectedGroup] = useState<any>(null);
+    const [searchTerm, setSearchTerm] = useState("");
 
     return (
         <div className="p-8 rounded-3xl game-card glow-blue bg-slate-900 border-white/5">
@@ -29,30 +30,47 @@ export function GroupList() {
                 </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {groups.map((group, i) => (
-                    <div key={i} className="p-8 game-card bg-slate-950/40 rounded-[2rem] group flex gap-6 hover:bg-slate-950 transition-all cursor-pointer" onClick={() => setSelectedGroup(group)}>
-                        <div className="w-24 h-24 rounded-[1.5rem] bg-gradient-to-br from-brand-primary to-brand-secondary flex-shrink-0 flex items-center justify-center border-4 border-white/5 shadow-2xl relative overflow-hidden">
-                            <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                            <Users className="w-10 h-10 text-white relative z-10" />
+                    <div key={i} className="group relative game-card bg-slate-950/40 rounded-[2rem] hover:bg-slate-950 transition-all cursor-pointer border-white/5 overflow-hidden flex flex-col" onClick={() => setSelectedGroup(group)}>
+                        {/* Status Bar */}
+                        <div className="h-1.5 w-full bg-brand-primary/20 relative overflow-hidden">
+                            <div className="absolute inset-0 bg-brand-primary animate-pulse w-1/3" />
                         </div>
-                        <div className="flex-1 space-y-3">
+
+                        <div className="p-6 space-y-5 flex-1 flex flex-col">
                             <div className="flex justify-between items-start">
-                                <p className="font-black text-white group-hover:text-brand-primary transition-colors uppercase text-sm leading-tight italic brand-font tracking-tight">
-                                    {group.name}
-                                </p>
-                                <MoreHorizontal className="w-4 h-4 text-slate-700" />
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-primary/20 to-brand-secondary/20 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                                    <Users className="w-5 h-5 text-white/70" />
+                                </div>
+                                <div className="flex items-center gap-2 px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-full">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
+                                    <span className="text-[7px] font-black text-green-500 uppercase tracking-widest">ACTIVE</span>
+                                </div>
                             </div>
-                            <p className="text-[11px] text-slate-500 font-bold leading-relaxed line-clamp-2 italic">
-                                "{group.desc}"
-                            </p>
-                            <div className="flex items-center justify-between pt-4">
-                                <span className="text-[9px] font-black text-brand-primary uppercase bg-brand-primary/10 px-3 py-1.5 rounded-full border border-brand-primary/20">
-                                    {group.members} MIEMBROS
-                                </span>
-                                <button className="game-button !py-2 !px-5 !text-[9px]">
-                                    VER GRUPO
-                                </button>
+
+                            <div className="space-y-2 flex-1">
+                                <h4 className="text-xl font-black text-white leading-tight tracking-tight group-hover:text-brand-primary transition-colors uppercase font-sans">
+                                    {group.name}
+                                </h4>
+                                <p className="text-[10px] text-slate-500 font-bold leading-relaxed line-clamp-2 italic">
+                                    {group.desc}
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                                <span className="text-[7px] font-black text-slate-400 uppercase bg-white/5 px-2 py-1 rounded border border-white/5">COMPETITIVE</span>
+                                <span className="text-[7px] font-black text-slate-400 uppercase bg-white/5 px-2 py-1 rounded border border-white/5">LATAM-SUR</span>
+                            </div>
+
+                            <div className="pt-4 flex items-center justify-between border-t border-white/5">
+                                <div className="flex items-center gap-2 text-slate-400">
+                                    <Users className="w-3.5 h-3.5 text-brand-primary" />
+                                    <span className="text-[9px] font-black uppercase tracking-tighter"><span className="text-white">{group.members}</span> OPERATIVOS</span>
+                                </div>
+                                <div className="w-8 h-8 rounded-lg bg-brand-primary/10 flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-all">
+                                    <ChevronRight className="w-4 h-4" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -116,4 +134,4 @@ export function GroupList() {
             </Modal>
         </div>
     );
-}
+});

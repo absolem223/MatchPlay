@@ -9,15 +9,50 @@ interface Message {
     timestamp: string;
 }
 
-export function AIDualChat() {
+export const AIDualChat = React.memo(function AIDualChat() {
     const [avatarMessages, setAvatarMessages] = useState<Message[]>([
-        { id: 1, text: "¡Hola! Estoy listo para coordinar tus partidas. ¿Qué tenemos para hoy?", sender: 'ai', timestamp: '10:00 AM' }
+        { id: 1, text: "Yo! Soy Drax. La red de agentes está on fire hoy. ¿Ruseamos unos lobbies o qué onda?", sender: 'ai', timestamp: '10:00 AM' }
     ]);
     const [coachMessages, setCoachMessages] = useState<Message[]>([
-        { id: 1, text: "He analizado tus últimas derrotas en Mirage. Tu posicionamiento en A-site necesita ajustes.", sender: 'ai', timestamp: '10:05 AM' }
+        { id: 1, text: "Protocolo Vanguard activado. He detectado ineficiencias en tu rotación de economía. Iniciando análisis táctico.", sender: 'ai', timestamp: '10:05 AM' }
     ]);
     const [avatarInput, setAvatarInput] = useState("");
     const [coachInput, setCoachInput] = useState("");
+    const [isAvatarThinking, setIsAvatarThinking] = useState(false);
+    const [isCoachThinking, setIsCoachThinking] = useState(false);
+
+    const avatarResponses = {
+        strategy: [
+            "Ese rush está insane. Coordinando con los otros nodos...",
+            "Checkeando el elo de la squad enemiga. Aguanta los trades.",
+            "Entendido. Sincronizando latencia para el entry-frag.",
+            "Si flanqueamos por banana ahora, los pillamos en eco."
+        ],
+        hype: [
+            "¡Buena esa! GamerNode_01 on fire.",
+            "Literalmente hackeando el lobby con esos reflejos.",
+            "GG WP. Ese clutch va directo a los highlights."
+        ],
+        generic: [
+            "Copiado. Sistema activo y monitoreando.",
+            "Afirmativo. Los protocolos de campo están estables.",
+            "Analizando la situación del servidor..."
+        ]
+    };
+
+    const coachResponses = {
+        tactical: [
+            "Análisis completo: Tu tasa de headshots bajó un 4%. Recomiendo warm-up en AimLabs.",
+            "Sincronizando con el servidor. Tu posicionamiento fue subóptimo en la última ronda económica.",
+            "Estrategia calculada. Prioriza el control de mapa en la zona B.",
+            "Detecto patrones de fatiga. Tómate un respiro de 5 minutos."
+        ],
+        technical: [
+            "Métricas de latencia estables. 15ms de ventaja sobre el promedio local.",
+            "Neural Sync al 98%. Los tiempos de reacción están en zona verde.",
+            "Paquetes de datos optimizados. La conexión es pura fibra."
+        ]
+    };
 
     const handleSend = (type: 'avatar' | 'coach') => {
         const input = type === 'avatar' ? avatarInput : coachInput;
@@ -33,25 +68,41 @@ export function AIDualChat() {
         if (type === 'avatar') {
             setAvatarMessages([...avatarMessages, newMessage]);
             setAvatarInput("");
+            setIsAvatarThinking(true);
+
+            const delay = 1000 + Math.random() * 2000;
             setTimeout(() => {
+                const category = Math.random() > 0.6 ? 'strategy' : (Math.random() > 0.5 ? 'hype' : 'generic');
+                const pool = avatarResponses[category];
+                const text = pool[Math.floor(Math.random() * pool.length)];
+
                 setAvatarMessages(prev => [...prev, {
                     id: Date.now() + 1,
-                    text: "Entendido. Procesando con otros agentes de la red...",
+                    text: text,
                     sender: 'ai',
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }]);
-            }, 1000);
+                setIsAvatarThinking(false);
+            }, delay);
         } else {
             setCoachMessages([...coachMessages, newMessage]);
             setCoachInput("");
+            setIsCoachThinking(true);
+
+            const delay = 1500 + Math.random() * 2500;
             setTimeout(() => {
+                const category = Math.random() > 0.5 ? 'tactical' : 'technical';
+                const pool = coachResponses[category];
+                const text = pool[Math.floor(Math.random() * pool.length)];
+
                 setCoachMessages(prev => [...prev, {
                     id: Date.now() + 1,
-                    text: "Basado en tu latencia actual (15ms), te recomiendo foco en mecánicas rápidas.",
+                    text: text,
                     sender: 'ai',
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }]);
-            }, 1000);
+                setIsCoachThinking(false);
+            }, delay);
         }
     };
 
@@ -65,8 +116,8 @@ export function AIDualChat() {
                             <Bot className="w-5 h-5 text-brand-primary" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black italic brand-font uppercase">CHAT CON TU AVATAR</h3>
-                            <p className="text-[9px] text-brand-primary font-bold">AGENTE MATCHY ACTIVO</p>
+                            <h3 className="text-sm font-black italic brand-font uppercase">DRAX (PRO-PLAYER)</h3>
+                            <p className="text-[9px] text-brand-primary font-bold">AGENTE DE CAMPO ACTIVO</p>
                         </div>
                     </div>
                     <Sparkles className="w-4 h-4 text-brand-primary animate-pulse" />
@@ -76,13 +127,20 @@ export function AIDualChat() {
                     {avatarMessages.map(msg => (
                         <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[80%] p-4 rounded-2xl text-xs font-bold leading-relaxed ${msg.sender === 'user'
-                                    ? 'bg-brand-primary text-white rounded-br-none'
-                                    : 'bg-slate-900 border border-white/5 text-slate-300 rounded-bl-none italic'
+                                ? 'bg-brand-primary text-white rounded-br-none'
+                                : 'bg-slate-900 border border-white/5 text-slate-300 rounded-bl-none italic'
                                 }`}>
                                 {msg.text}
                             </div>
                         </div>
                     ))}
+                    {isAvatarThinking && (
+                        <div className="flex justify-start animate-pulse">
+                            <div className="bg-slate-900/50 border border-white/5 p-3 rounded-2xl rounded-bl-none">
+                                <span className="text-[10px] font-black text-brand-primary uppercase tracking-widest">Drax está escribiendo...</span>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="p-4 bg-black/40 border-t border-white/10">
@@ -110,8 +168,8 @@ export function AIDualChat() {
                             <Shield className="w-5 h-5 text-brand-accent" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black italic brand-font uppercase">TU COACH (SOMBRA)</h3>
-                            <p className="text-[9px] text-brand-accent font-bold">ANALISTA DE RENDIMIENTO</p>
+                            <h3 className="text-sm font-black italic brand-font uppercase">VANGUARD (MASTER COACH)</h3>
+                            <p className="text-[9px] text-brand-accent font-bold">ANÁLISIS DE RENDIMIENTO NEURAL</p>
                         </div>
                     </div>
                     <Zap className="w-4 h-4 text-brand-accent animate-pulse" />
@@ -121,13 +179,20 @@ export function AIDualChat() {
                     {coachMessages.map(msg => (
                         <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[80%] p-4 rounded-2xl text-xs font-bold leading-relaxed ${msg.sender === 'user'
-                                    ? 'bg-brand-accent text-slate-950 rounded-br-none'
-                                    : 'bg-slate-900 border border-white/5 text-slate-300 rounded-bl-none italic'
+                                ? 'bg-brand-accent text-slate-950 rounded-br-none'
+                                : 'bg-slate-900 border border-white/5 text-slate-300 rounded-bl-none italic'
                                 }`}>
                                 {msg.text}
                             </div>
                         </div>
                     ))}
+                    {isCoachThinking && (
+                        <div className="flex justify-start animate-pulse">
+                            <div className="bg-slate-900/50 border border-white/5 p-3 rounded-2xl rounded-bl-none">
+                                <span className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Vanguard analizando...</span>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="p-4 bg-black/40 border-t border-white/10">
@@ -148,4 +213,4 @@ export function AIDualChat() {
             </div>
         </div>
     );
-}
+});
